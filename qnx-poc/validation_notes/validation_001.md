@@ -49,7 +49,7 @@ Operaciones probadas:
 
 ## 3. Learnings
 
-- **Portabilidad**: los fuentes C son 100% portables. Usan sockets TCP (POSIX) y SQLite amalgamation. Compilan en Windows con gcc y en QNX con qcc.
+- **Portabilidad**: los fuentes C son portables. Usan sockets TCP (POSIX) y SQLite amalgamation. Compilan en Windows con gcc; para QNX Neutrino se proporciona build de cruce con `qcc` (`qnx-poc/build_qnx.sh`, `qnx-poc/Makefile.qnx`), con la ejecución en target QNX 8.0 pendiente (H5).
 - **Tamaño binario**: SQLite amalgamation pesa 9 MB. Para QNX Neutrino RTOS, se puede enlazar contra la librería del sistema (qnx libsqlite3.so) para evitar este bloat.
 - **Benchmark de latencia**: el motor de políticas evalúa 1000 iteraciones en < 1 ms total. Esto es suficiente para aplicaciones de tiempo real automotriz (QNX es usado en sistemas de frenado, etc.).
 - **Patrones glob**: la función `pattern_match()` maneja correctamente `*` y `?`. Los actores como `agent-safety-*` matchean correctamente.
