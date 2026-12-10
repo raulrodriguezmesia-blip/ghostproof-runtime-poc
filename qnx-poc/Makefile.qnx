@@ -1,0 +1,33 @@
+# Makefile.qnx - GhostProof QNX SDP 8.0 build
+# Target toolchain: qcc -Vgcc_ntox86_64 (QNX SDP 8.0, x86_64 target)
+#
+# Builds every component with the QNX toolchain for the SDP 8.0 x86_64
+# target. Usage (from a QNX SDP 8.0 host environment with qcc on PATH):
+#   make -f Makefile.qnx
+# Equivalent to build_qnx.sh. See that script for the H5 evidence note:
+# validated results come from the host harness; running this build on a
+# real QNX 8.0 target is validation item H5.
+
+QCC     ?= qcc
+VARIANT ?= gcc_ntox86_64
+CC       = $(QCC) -V$(VARIANT)
+CFLAGS   = -O2 -Wall -Wextra -std=c11
+
+all: policy_engine/policy_engine evidence_store/evidence_store simulated_agent/simulated_agent benchmark/latency_test
+
+policy_engine/policy_engine: policy_engine/main.c policy_engine/policy_eval.c policy_engine/policy_rules.h
+	$(CC) $(CFLAGS) -o $@ policy_engine/main.c policy_engine/policy_eval.c -lm
+
+evidence_store/evidence_store: evidence_store/main.c evidence_store/evidence_store.c evidence_store/sqlite3.c evidence_store/evidence_store.h
+	$(CC) $(CFLAGS) -o $@ evidence_store/main.c evidence_store/evidence_store.c evidence_store/sqlite3.c -lm
+
+simulated_agent/simulated_agent: simulated_agent/main.c
+	$(CC) $(CFLAGS) -o $@ simulated_agent/main.c
+
+benchmark/latency_test: benchmark/latency_test.c policy_engine/policy_eval.c policy_engine/policy_rules.h
+	$(CC) $(CFLAGS) -Ipolicy_engine -o $@ benchmark/latency_test.c policy_engine/policy_eval.c -lm
+
+clean:
+	rm -f policy_engine/policy_engine evidence_store/evidence_store simulated_agent/simulated_agent benchmark/latency_test
+
+.PHONY: all clean
